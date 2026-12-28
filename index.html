@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="uz">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Cafe Shogirt: qahva, taom, shirinlik</title>
+<meta name="description" content="Muzli latte, issiq taom va shirinliklar. Menyudan tanlang va buyurtma bering.">
+<meta property="og:title" content="Cafe Shogirt: qahva, taom, shirinlik">
+<meta property="og:description" content="Muzli latte, issiq taom va shirinliklar. Menyudan tanlang va buyurtma bering.">
+<meta property="og:image" content="https://ditto1101.github.io/testcafe/og.jpg">
+<meta name="theme-color" content="#A33A1A">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/src/fonts/shogirt-display.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/src/styles/base.css">
+<link rel="stylesheet" href="/src/styles/landing.css">
+<script type="module" src="/src/js/landing.js"></script>
+</head>
+<body class="landing" data-mood="ichimlik">
+<a class="skip" href="#asosiy">Asosiy qismga oʻtish</a>
+<div class="frame" aria-hidden="true"></div>
+<header class="bar">
+  <a class="logo" href="./index.html" aria-label="Cafe Shogirt, bosh sahifa">shogirt</a>
+  <nav class="nav" aria-label="Menyu boʻlimlari"><a href="./menu.html#ichimlik">Ichimlik</a><a href="./menu.html#taom">Taom</a><a href="./menu.html#shirinlik">Shirinlik</a><a class="nav__cta" href="./menu.html">Menyu</a></nav>
+  <button class="cartbtn" type="button" aria-haspopup="dialog">
+    <svg class="cupicon" viewBox="0 0 28 32" aria-hidden="true"><defs><clipPath id="cupclip"><path d="M5.5 9h17l-2 19.2a2 2 0 0 1-2 1.8h-9a2 2 0 0 1-2-1.8z"/></clipPath></defs><g clip-path="url(#cupclip)"><path class="cupicon__fill" d="M-14 0q3.5-2.6 7 0t7 0 7 0 7 0 7 0 7 0 7 0v34h-49z"/></g><path class="cupicon__line" d="M5.5 9h17l-2 19.2a2 2 0 0 1-2 1.8h-9a2 2 0 0 1-2-1.8zM3.5 9h21M6 5.5h16L23.5 9h-19zM15 5l2.2-4"/></svg><span class="cartbtn__t">Savat</span><span class="cartbtn__n" data-count hidden></span>
+  </button>
+</header>
+<main id="asosiy">
+
+<section class="stage" aria-label="Qahva kayfiyati">
+  <div class="stage__pin">
+    <canvas class="dots" aria-hidden="true"></canvas>
+    <svg class="ribbon ribbon--back" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><linearGradient id="rb" x1="0" x2="1"><stop offset="0" stop-color="#E9CDB2" stop-opacity="0"/><stop offset=".22" stop-color="#D9A982"/><stop offset=".55" stop-color="#B9683F"/><stop offset=".8" stop-color="#CF9468"/><stop offset="1" stop-color="#EBD3BC" stop-opacity="0"/></linearGradient></defs>
+      <path pathLength="1" d="M-20 505C210 480 345 560 400 690C445 800 470 880 640 880C850 880 1092 850 1096 735C1099 640 960 596 850 594C690 592 540 622 546 716C552 810 620 872 700 884"/>
+    </svg>
+    <h1 class="hero" aria-label="Haqiqiy qahva kayfiyati">
+      <span class="hero__s" data-split>Haqiqiy</span><span class="hero__a" data-split>Qahva</span><span class="hero__b" data-split>Kayfiyati</span>
+    </h1>
+    <canvas class="wave" aria-hidden="true"></canvas>
+    <div class="steps">
+      <article class="step step--l"><h2 style="--w:4.55" data-split>Espresso</h2><p>Quyuq, biroz achchiq. Hammasi shu ikki qultumdan boshlanadi.</p></article>
+      <article class="step step--r"><h2 style="--w:2.2" data-split>Sut</h2><p>Sovuq va yumshoq. Espressoning oʻtkir joyini silliqlaydi.</p></article>
+      <article class="step step--l"><h2 style="--w:4.2" data-split>Karamel</h2><p>Stakan devoridan sekin oqib tushadi, shirinligi oxirida bilinadi.</p></article>
+      <article class="step step--r"><h2 style="--w:2.35" data-split>Muz</h2><p>Oxirgi qultumgacha salqin. Endi stakanni silkitsangiz boʻladi.</p></article>
+    </div>
+    <canvas class="beans" data-layer="back" aria-hidden="true"></canvas>
+    <div class="cup"><img src="/src/img/cup.webp" alt="Ichidan qaymoq va karamel sachragan muzli latte" fetchpriority="high" width="977" height="1500"><canvas aria-hidden="true"></canvas></div>
+    <svg class="ribbon ribbon--front" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <defs><linearGradient id="rf" x1="0" x2="1"><stop offset="0" stop-color="#A9502B"/><stop offset=".45" stop-color="#C47F52"/><stop offset="1" stop-color="#EBD3BC" stop-opacity="0"/></linearGradient></defs>
+      <path pathLength="1" d="M640 880C760 985 940 960 1110 890C1290 815 1440 690 1640 545"/>
+    </svg>
+    <canvas class="beans" data-layer="front" aria-hidden="true"></canvas>
+    <div class="note"><strong>Muzli karamel latte</strong><p>Espresso, sovuq sut va karamel. Chayqalib turgan paytida ichiladi.</p></div>
+    <a class="badge" href="./menu.html"><span class="badge__shape"></span><span class="badge__t">Buyurtma berish</span></a>
+  </div>
+</section>
+
+<section class="gate" aria-labelledby="gate-t">
+  <svg class="edge" viewBox="0 0 1440 90" preserveAspectRatio="none" aria-hidden="true"><path d="M0 90V46C120 4 240 4 360 46S600 88 720 46 960 4 1080 46s240 42 360 0V90z"/></svg>
+  <h2 id="gate-t" class="title" data-rise>Bugun nima tanlaysiz?</h2>
+  <div class="gate__row"></div>
+</section>
+
+<section class="picks" aria-labelledby="picks-t">
+  <div class="picks__pin">
+    <div class="picks__track">
+      <header class="picks__head"><h2 id="picks-t" class="title">Shogirt tanlovi</h2><p>Oltita sevimli narsa. Yoqqanini shu yerning oʻzida savatga qoʻshing.</p><svg class="picks__arrow" viewBox="0 0 220 60" aria-hidden="true"><path d="M4 34C40 6 60 58 96 32s40-22 66 0 30 6 48-2M196 14l16 15-18 14"/></svg></header>
+    </div>
+  </div>
+</section>
+
+<section class="end">
+  <div class="end__bits" aria-hidden="true"></div>
+  <h2 class="title" data-rise>Qolgani menyuda</h2>
+  <a class="cta" href="./menu.html"><span>Menyuni ochish</span></a>
+  <p class="end__word" aria-hidden="true">shogirt</p>
+</section>
+</main>
+<footer class="foot"><span>© 2026 Cafe Shogirt</span><nav aria-label="Pastki menyu"><a href="./menu.html#ichimlik">Ichimlik</a><a href="./menu.html#taom">Taom</a><a href="./menu.html#shirinlik">Shirinlik</a></nav></footer>
+</body>
+</html>

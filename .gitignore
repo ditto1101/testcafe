@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.env
+server/data/
+art/.venv/
+art/fonts/
+art/source/
+art/cut/
+art/*.png
+.DS_Store

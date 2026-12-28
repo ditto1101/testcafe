@@ -1,0 +1,27 @@
+main { overflow: clip; padding-top: clamp(96px, 9vw, 150px); }
+.tabs { position: relative; display: flex; background: color-mix(in srgb, var(--soft) 78%, var(--paper)); border-radius: 99px; padding: 5px; margin-inline: auto; } .tabs a { position: relative; padding: 11px clamp(16px, 1.9vw, 30px); border-radius: 99px; font-weight: 650; transition: color .35s; white-space: nowrap; } .tabs a[aria-current] { color: var(--cream); }
+.tabs__pill { position: absolute; left: 0; top: 5px; bottom: 5px; border-radius: 99px; background: var(--frame); transition: transform .6s var(--spring), width .6s var(--spring); }
+
+.cat { position: relative; padding: 0 calc(var(--gap) + var(--pad)) clamp(90px, 11vw, 190px); }
+.cat__h { display: flex; align-items: flex-end; flex-wrap: wrap; gap: 6px clamp(20px, 3vw, 54px); margin-bottom: clamp(26px, 3.4vw, 60px); }
+.cat__h h2 { font: 400 min(17vw, 270px)/.92 var(--display); letter-spacing: -.012em; margin-left: -.03em; white-space: nowrap; clip-path: inset(-6% -20% -4% -5%); } .cat__h i { display: inline-block; font-style: normal; } .cat__h b { display: inline-block; font-weight: 400; transform-origin: 50% 100%; }
+.cat__h p { font-size: clamp(17px, 1.5vw, 23px); max-width: 11em; padding-bottom: .9em; color: var(--mute); }
+.cat__air { position: absolute; inset: 0; pointer-events: none; } .cat__h, .grid { position: relative; z-index: 1; } .bit { position: absolute; filter: drop-shadow(0 14px 12px rgb(30 10 4 / .25)); max-width: none; }
+
+.grid { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(44px, 5vw, 92px) clamp(22px, 3.4vw, 62px); }
+.card { display: flex; flex-direction: column; position: relative; } .card__art { position: relative; aspect-ratio: 1; display: grid; place-items: center; }
+.card__plate { position: absolute; inset: 3%; background: var(--soft); mask: var(--scallop) center/contain no-repeat; transition: scale .8s var(--spring), background .6s; } 
+.card__img { position: absolute; inset: 0; margin: auto; max-width: 74%; max-height: 102%; width: auto; filter: drop-shadow(0 24px 18px rgb(42 14 6 / .28)); transition: transform .5s var(--out), scale .6s var(--spring); }
+.pop { position: absolute; width: 19%; left: 41%; top: 41%; scale: .2; opacity: 0; transition: translate .8s var(--spring), scale .7s var(--spring), opacity .3s; filter: drop-shadow(0 10px 8px rgb(30 10 4 / .26)); } .pop--b { width: 15%; }
+@media (hover: hover) { .card:hover .card__plate { scale: 1.07; background: color-mix(in srgb, var(--frame) 32%, var(--soft)); } .card:hover .card__img { scale: 1.09; } .card:hover .pop { opacity: 1; scale: 1; } .card:hover .pop--a { translate: calc(-205% + var(--px, 0px)) calc(-150% + var(--py, 0px)); rotate: -24deg; } .card:hover .pop--b { translate: calc(265% + var(--px, 0px)) calc(150% + var(--py, 0px)); rotate: 30deg; } }
+.card__txt { margin-top: 16px; flex: 1; } .card h3 { font: 400 clamp(23px, 2.15vw, 38px)/1.02 var(--display); text-wrap: balance; } .card p { color: var(--mute); margin-top: 7px; line-height: 1.4; }
+.card__buy { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; min-height: 52px; } .card__buy strong { font-size: clamp(18px, 1.5vw, 24px); font-weight: 750; white-space: nowrap; } .card .qty { --s: 52px; }
+
+@media (max-width: 1000px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 760px) {
+  main { padding-top: 148px; }
+  .tabs { position: absolute; top: calc(100% + 8px); left: 0; right: 0; box-shadow: 0 10px 24px -14px color-mix(in srgb, var(--ink) 50%, transparent); } .tabs a { flex: 1; text-align: center; padding: 11px 6px; font-size: 16px; }
+  .cat { padding-inline: calc(var(--gap) + 12px); } .cat__h h2 { font-size: 21.5vw; } .cat__h p { padding-bottom: 0; max-width: none; } .cat__air .bit { width: 46px !important; }
+  .cat__air .bit:nth-child(2), .cat__air .bit:nth-child(n + 4) { display: none; } .cat__air .bit:nth-child(1) { left: 88% !important; top: 8px !important; }
+  .grid { gap: 34px 14px; } .card h3 { font-size: 21px; } .card p { font-size: 14.5px; margin-top: 5px; } .card__txt { margin-top: 10px; } .card__buy { flex-direction: column; align-items: stretch; margin-top: 8px; gap: 9px; } .card__buy strong { font-size: 17.5px; } .card .qty { --s: 46px; grid-template-columns: 0fr 0fr 1fr; } .card .qty.is-on { grid-template-columns: 46px 1fr 46px; } .card .qty:not(.is-on) .qty__plus { width: 100%; border-radius: 99px; }
+}
