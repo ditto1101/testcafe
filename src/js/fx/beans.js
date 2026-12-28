@@ -8,7 +8,7 @@ const TALL = [[.52, .135, .2, .075], [.9, .125, .5, .1], [.05, .43, 1.3, .15], [
 
 export function createBeans(canvases, isTall) {
   const ctx = Object.fromEntries(canvases.map((c) => [c.dataset.layer, c.getContext('2d')]));
-  const sprites = []; let W = 0, H = 0, dpr = 1, beans = [];
+  const sprites = []; let loaded = false, W = 0, H = 0, dpr = 1, beans = [];
   const ready = Promise.all(beanUrls.map(async (src, i) => {
     const im = new Image(); im.src = src; await im.decode();
     sprites[i] = [0, 5, 12].map((b) => { // uch xil xiralik oldindan tayyorlanadi, har kadrda filter ishlatilmaydi
@@ -20,7 +20,7 @@ export function createBeans(canvases, isTall) {
       } else { if (b) g.filter = `blur(${b}px)`; g.drawImage(im, pad, pad); }
       return { c, k: c.width / im.width, r: c.height / c.width };
     });
-  }));
+  })).then(() => { loaded = true; });
   function seed() {
     beans = (isTall() ? TALL : WIDE).map(([x, y, z, s], i, all) => ({ x, y, z, s, i, a: (i / all.length) * Math.PI * 2 * 2 + (i % 3) * .35, band: (i % 5) / 4 - .5, rot: i * 1.7, spin: (i % 2 ? 1 : -1) * (.12 + (i % 4) * .07), ox: 0, oy: 0, vx: 0, vy: 0, d: (i * 7 % all.length) / all.length }));
   }
@@ -30,7 +30,7 @@ export function createBeans(canvases, isTall) {
     /** S: {orbit 0…1, intro 0…1, out 0…1, scroll}, cup: {x,y,h} px, ptr: {x,y,on}, mx/my: −1…1 */
     draw(t, dt, S, cup, ptr, mx, my) {
       for (const g of Object.values(ctx)) { g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); }
-      if (sprites.length < beanUrls.length || S.out >= 1) return;
+      if (!loaded || S.out >= 1) return;
       const unit = isTall() ? W : Math.min(W, H * 1.9), k = Math.min(dt * 60, 2.5);
       for (const b of beans) {
         const o = clamp(S.orbit * 1.7 - b.d * .7), e = o * o * (3 - 2 * o);
