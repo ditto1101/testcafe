@@ -1,6 +1,6 @@
 import { categories, products, som } from '../data/menu.js';
 import { clamp, finePointer, html, img, reduced, stepper } from './ui.js';
-import './cart-ui.js';
+import './cart/index.js';
 import { gsap, ScrollTrigger, lenis, setMood } from './scroll.js';
 
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];

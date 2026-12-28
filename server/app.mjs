@@ -15,7 +15,7 @@ export function orderMessage({ no, name, phone, lines, total, at = new Date() })
   return [
     `🧾 <b>Yangi buyurtma №${no}</b>`, '',
     `👤 ${esc(name)}`, `📞 ${phone}`, '',
-    ...lines.map((l) => `• ${esc(l.name)} — ${l.qty} × ${som(l.price)} = <b>${som(l.sum)}</b>`), '',
+    ...lines.map((l) => `• ${esc(l.name)} — ${l.qty} × ${som(l.price)} = <b>${som(l.sum)}</b>${l.note.length ? `\n   ↳ ${esc(l.note.join(', '))}` : ''}`), '',
     `💰 Jami: <b>${som(total)}</b>`, `🕒 ${time}`,
   ].join('\n');
 }
@@ -33,7 +33,7 @@ export function createApp({ telegram, origins = [], dist, trustProxy = false, lo
   };
 
   async function order(body) {
-    const name = cleanName(body.name), phone = normalizePhone(body.phone), cart = priceItems(body.items);
+    const name = cleanName(body.name), phone = normalizePhone(body.phone), cart = priceItems(body.items, body.options);
     if (!name) return [422, { error: 'name' }];
     if (!phone) return [422, { error: 'phone' }];
     if (!cart) return [422, { error: 'items' }];

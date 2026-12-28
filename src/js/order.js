@@ -18,7 +18,7 @@ export async function sendOrder({ name, phone }) {
   key ??= crypto.randomUUID();
   let r, data;
   try {
-    r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, phone, items: cart.items, key }), signal: AbortSignal.timeout(15_000) });
+    r = await fetch(API, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ name, phone, items: cart.items, options: cart.wishes, key }), signal: AbortSignal.timeout(15_000) });
     // Statik joylashuvda (server ulanmagan) javob JSON bo'lmaydi
     if (r.status === 404 || r.status === 405) return { error: 'no_chat' };
     data = await r.json();

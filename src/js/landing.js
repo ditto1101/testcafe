@@ -1,6 +1,6 @@
 import { byId, categories, featured, products, som } from '../data/menu.js';
 import { clamp, finePointer, html, img, lerp, reduced, stepper } from './ui.js';
-import './cart-ui.js';
+import './cart/index.js';
 import { gsap, ScrollTrigger, lenis, setMood } from './scroll.js';
 import { createCup } from './fx/cup.js';
 import { createBeans } from './fx/beans.js';

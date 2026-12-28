@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { mkdtemp, readFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { categories, featured, byId, products, som } from '../src/data/menu.js';
-import { cleanName, normalizePhone, priceItems } from '../src/data/order.js';
+import { categories, featured, byId, options, products, som } from '../src/data/menu.js';
+import { cleanName, normalizePhone, noteOf, priceItems } from '../src/data/order.js';
 import { createApp } from '../server/app.mjs';
 import { createTelegram } from '../server/telegram.mjs';
 
@@ -39,6 +39,24 @@ test('telefon va ism', () => {
 test('narx faqat menyudan, buzuq savat rad etiladi', () => {
   assert.equal(priceItems({ burger: 2 }).total, byId.get('burger').price * 2);
   for (const bad of [{}, null, [], { yoq: 1 }, { burger: 0 }, { burger: -1 }, { burger: 1.5 }, { burger: '2' }, { burger: 51 }, { __proto__x: 1 }]) assert.equal(priceItems(bad), null);
+});
+
+test('istaklar: menyudagisi oʻtadi, odatdagisi yozilmaydi, begonasi rad etiladi', () => {
+  for (const p of products) { assert.ok(p.cm > 0, p.id); assert.ok(p.opts.every((k) => options[k]?.values.length > 1), p.id); }
+  assert.deepEqual(noteOf('karamel-latte', { muz: 'Kam', shirin: 'Odatdagidek' }), ['Muz: kam']);
+  for (const bad of [{ muz: 'Koʻp' }, { yoq: 'Kam' }, { constructor: 'x' }, 'Kam', []]) assert.equal(noteOf('karamel-latte', bad), null);
+  assert.equal(noteOf('burger', { muz: 'Kam' }), null);
+  assert.equal(priceItems({ burger: 1 }, { burger: { muz: 'Kam' } }), null);
+  assert.equal(priceItems({ burger: 1 }, null), null);
+  assert.deepEqual(priceItems({ burger: 1 }).lines[0].note, []);
+});
+
+test('istak Telegram xabarida chiqadi', async () => {
+  const s = await start();
+  assert.equal((await s.post({ ...good, items: { limonad: 1 }, options: { limonad: { muz: 'Muzsiz' } } })).status, 200);
+  assert.match(s.sent[0], /Yalpizli limonad.*\n {3}↳ Muz: muzsiz/);
+  assert.equal((await s.post({ ...good, options: { burger: { muz: '<b>' } } })).error, 'items');
+  s.close();
 });
 
 test('buyurtma Telegramga boradi, HTML ekranlanadi, mijoz narxi eʼtiborsiz', async () => {

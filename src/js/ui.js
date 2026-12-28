@@ -2,7 +2,7 @@
 import { byId } from '../data/menu.js';
 import { cart } from './store.js';
 
-const files = import.meta.glob('../img/{products,bits,beans}/*.webp', { eager: true, query: '?url', import: 'default' });
+const files = import.meta.glob('../img/{products,top,bits,beans}/*.webp', { eager: true, query: '?url', import: 'default' });
 export const img = (dir, name) => files[`../img/${dir}/${name}.webp`];
 export const beanUrls = Object.entries(files).filter(([k]) => k.includes('/beans/')).map(([, v]) => v);
 
