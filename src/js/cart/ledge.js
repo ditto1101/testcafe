@@ -1,4 +1,4 @@
-// Peshtaxta cheti: 3-variantda sahifa pastida turadi. Mahsulot menyudan uchib kelib shu yerga qo'nadi,
+// Peshtaxta cheti: sahifa pastida turadi. Mahsulot menyudan uchib kelib shu yerga qo'nadi,
 // bosilganda butun bar ochiladi.
 import { byId, som } from '../../data/menu.js';
 import { cart } from '../store.js';
@@ -24,8 +24,8 @@ export function createLedge(onOpen, persistent) {
   }
   cart.subscribe(draw);
   return {
-    el, show(v) { live = v; draw(); },
-    rect(id) { const r = minis.get(id)?.querySelector('img').getBoundingClientRect(); return r?.width && live ? { x: r.left + r.width / 2, y: r.bottom, w: r.width } : null; },
+    el, show() { live = true; draw(); },
+    rect(id) { const r = minis.get(id)?.querySelector('img').getBoundingClientRect(); return r?.width ? { x: r.left + r.width / 2, y: r.bottom, w: r.width } : null; },
     /** source — menyudagi rasm */
     land(source, id) {
       const e = minis.get(id); if (!e) return;
@@ -36,6 +36,5 @@ export function createLedge(onOpen, persistent) {
       const fr = Array.from({ length: 15 }, (_, i) => { const t = i / 14, s = 1 + (k - 1) * (t * (2 - t)), y = dy * t * t - up * 4 * t * (1 - t) * .5; return { transform: `translate(${dx * t}px,${y + (a.height * (1 - s)) / 2}px) rotate(${Math.sin(t * Math.PI) * (dx > 0 ? 14 : -14)}deg) scale(${s})` }; });
       g.animate(fr, { duration: 700, easing: 'cubic-bezier(.4,.1,.7,1)' }).finished.finally(() => { g.remove(); pic.style.opacity = ''; for (const [i, m] of minis) if (i === id) hop(m); else setTimeout(() => m.querySelector('img').animate([{ transform: 'none' }, { transform: 'translateY(-4px)' }, { transform: 'none' }], { duration: 240 }), 60); });
     },
-    
   };
 }

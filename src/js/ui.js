@@ -51,23 +51,3 @@ export function stepper(id) {
   el.destroy = off;
   return el;
 }
-
-/** Mahsulot rasmi savat tugmasiga yoy bo'ylab uchadi */
-export function flyToCart(source, target) {
-  if (reduced || !source || !target) return;
-  const a = source.getBoundingClientRect(), b = target.getBoundingClientRect();
-  const s = Math.min(a.width, 200), ghost = source.cloneNode();
-  ghost.removeAttribute('style'); ghost.className = 'fly'; ghost.alt = '';
-  Object.assign(ghost.style, { width: `${s}px`, height: `${(s * a.height) / a.width}px`, left: `${a.left + (a.width - s) / 2}px`, top: `${a.top + (a.height - (s * a.height) / a.width) / 2}px` });
-  document.body.append(ghost);
-  const g = ghost.getBoundingClientRect(), dx = b.left + b.width / 2 - (g.left + g.width / 2), dy = b.top + b.height / 2 - (g.top + g.height / 2);
-  const lift = Math.min(-60, dy * 0.15 - 90);
-  const frames = Array.from({ length: 13 }, (_, i) => {
-    const t = i / 12, y = 2 * (1 - t) * t * (dy * 0.5 + lift) + t * t * dy;
-    return { transform: `translate(${dx * t}px, ${y}px) scale(${1 - 0.86 * t}) rotate(${(dx > 0 ? 1 : -1) * 220 * t}deg)`, opacity: t > 0.9 ? 0.4 : 1 };
-  });
-  ghost.animate(frames, { duration: 720, easing: 'cubic-bezier(.45,.05,.6,1)' }).finished.finally(() => {
-    ghost.remove();
-    target.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18,.86)' }, { transform: 'scale(.94,1.1)' }, { transform: 'scale(1)' }], { duration: 420, easing: 'ease-out' });
-  });
-}

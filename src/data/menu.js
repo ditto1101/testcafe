@@ -51,4 +51,7 @@ export const featured = ['karamel-latte', 'burger', 'san-sebastyan', 'matcha-lat
 
 export const byId = new Map(products.map((p) => [p.id, p]));
 
+/** Savatda ichimlikdan boshqa narsa bormi (savat foni shunga qarab tanlanadi) */
+export const hasFood = (items) => Object.keys(items).some((id) => byId.get(id)?.cat !== 'ichimlik');
+
 export const som = (n) => `${String(n).replace(/\B(?=(\d{3})+$)/g, ' ')} soʻm`;

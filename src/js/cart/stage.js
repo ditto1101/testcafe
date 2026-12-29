@@ -1,7 +1,7 @@
 // Sahna: mahsulotlar DOM elementlari, harakat — yengil fizika (prujina, tushish, sakrash, bir-birini turtish).
 import { byId, som } from '../../data/menu.js';
 import { cart } from '../store.js';
-import { clamp, html, img, reduced, stepper } from '../ui.js';
+import { clamp, html, img, reduced } from '../ui.js';
 import { createSteam } from './steam.js';
 import { hash } from './layout.js';
 import RATIO from '../../img/top/nisbat.json';
@@ -12,21 +12,17 @@ const VENT = { kapuchino: [.44, .16, .62], 'kok-choy': [.77, .5, .34], 'krem-sho
 const UNITS = [[0, 0, 1], [.5, -.13, .95], [-.46, -.17, .94]];
 
 /**
- * cfg: { layout(sizes, {W, H}) → {pos, compact}, tag: 'full'|'count', steam, exit(it, size) → [dx, dy, burchak], plumes?, onPick(id, el), onDrag, onDrop(id, x, y) }
+ * cfg: { layout(sizes, {W, H}) → Map(id → {x, y, s}), steam, exit(it, size) → [dx, dy, burchak], plumes?, onPick(id, el), onDrag, onDrop(id, x, y) }
  */
 export function createStage(root, cfg) {
   const layer = html('<div class="its"></div>'), canvas = html('<canvas class="steam" aria-hidden="true"></canvas>'); root.append(layer, canvas);
-  const steam = createSteam(canvas), its = new Map(); let raf = 0, last = 0, on = false, drag = null, W = 0, H = 0, compact = false;
+  const steam = createSteam(canvas), its = new Map(); let raf = 0, last = 0, on = false, drag = null, W = 0, H = 0;
 
   const src = (id) => img('top', id), ratio = (id) => RATIO[id];
   const size = (id) => { const p = byId.get(id), m = Math.min(cart.qty(id) || 1, 3), w = p.cm; return { id, w: w * [1, 1.5, 1.92][m - 1], h: w / ratio(id) * (m > 1 ? 1.06 : 1), r: (w / 2) * [1, 1.42, 1.86][m - 1], d: (w / 2) * [1, 1.12, 1.16][m - 1], one: w }; };
 
   function make(id) {
-    const p = byId.get(id), el = html(`<div class="it" data-id="${id}"><div class="it__sh"></div><div class="it__body"><button type="button" class="it__b"></button></div></div>`), b = el.querySelector('.it__b');
-    if (cfg.tag === 'full') {
-      const tag = html(`<div class="tag"><div class="tag__t" aria-hidden="true"><b>${p.name}</b><i></i><span>${som(p.price).replace(/ (?=soʻm)/, '<em> ')}</em></span></div></div>`); tag.append(stepper(id)); el.append(tag);
-      tag.addEventListener('click', (e) => { if (!e.target.closest('.qty')) cfg.onPick(id, el); });
-    } else el.append(html(`<div class="bead" aria-hidden="true"><b></b><span>${p.name}</span></div>`));
+    const p = byId.get(id), el = html(`<div class="it" data-id="${id}"><div class="it__sh"></div><div class="it__body"><button type="button" class="it__b"></button></div><div class="bead" aria-hidden="true"><b></b><span>${p.name}</span></div></div>`), b = el.querySelector('.it__b');
     const it = { id, el, b, sh: el.querySelector('.it__sh'), body: el.querySelector('.it__body'), units: [], x: 0, y: 0, s: 1, tx: 0, ty: 0, ts: 1, vx: 0, vy: 0, vs: 0, h: 0, vh: 0, rot: 0, vr: 0, sq: 0, vq: 0, px: 0, py: 0, lift: 0, heat: 0, seed: hash(id) * 9 };
     hook(it); its.set(id, it); layer.append(el); return it;
   }
@@ -49,20 +45,18 @@ export function createStage(root, cfg) {
     }
     const q = cart.qty(it.id), note = cart.note(it.id).join(', ');
     it.b.setAttribute('aria-label', `${p.name}, ${q} ta, ${som(p.price * q)}${note ? `, ${note}` : ''}. Oʻzgartirish`);
-    const c = it.el.querySelector('.bead b'); if (c) c.textContent = q > 1 ? `${q}×` : ''; it.el.classList.toggle('is-many', q > 1);
-    const ti = it.el.querySelector('.tag__t i'); if (ti) ti.textContent = compactLabel(q);
+    it.el.querySelector('.bead b').textContent = q > 1 ? `${q}×` : ''; it.el.classList.toggle('is-many', q > 1);
   }
-  const compactLabel = (q) => `${q}×`;
 
   /** from(id) → {x, y, w} sahna koordinatasida: menyudan uchib kelish. Aks holda yuqoridan tushadi. */
-  function sync({ from, stagger = 0, quiet } = {}) {
+  function sync({ from, stagger = 0 } = {}) {
     const ids = Object.keys(cart.items); let k = 0, fresh = [];
     for (const [id, it] of its) if (!ids.includes(id)) leave(it);
-    for (const id of ids) { const isNew = !its.has(id), it = its.get(id) ?? make(id); setUnits(it, !isNew && !quiet); if (isNew) fresh.push(it); }
+    for (const id of ids) { const isNew = !its.has(id), it = its.get(id) ?? make(id); setUnits(it, !isNew); if (isNew) fresh.push(it); }
     arrange();
     for (const it of fresh) {
       it.x = it.tx; it.y = it.ty; it.s = it.ts; const a = from?.(it.id);
-      if (reduced || quiet) { render(it); continue; }
+      if (reduced) { render(it); continue; }
       if (a) { it.x = a.x; it.y = a.y; it.s = Math.max(.5, a.w / size(it.id).one); it.h = 0; it.vh = 620; it.fly = true; }
       else { it.h = 240 + hash(it.id) * 90; it.vh = 0; it.rot = (hash(it.id) - .5) * 22; it.wait = k * stagger; it.el.style.opacity = it.wait ? 0 : 1; }
       it.el.classList.add('is-air'); k++; render(it);
@@ -72,18 +66,18 @@ export function createStage(root, cfg) {
 
   function arrange() {
     if (!W || !its.size) return;
-    const sizes = [...its.values()].filter((i) => !i.gone).map((i) => size(i.id)); const r = cfg.layout(sizes, { W, H }); compact = !!r.compact; layer.classList.toggle('is-compact', compact);
+    const sizes = [...its.values()].filter((i) => !i.gone).map((i) => size(i.id)); const pos = cfg.layout(sizes, { W, H });
     for (const it of its.values()) {
-      const p = r.pos.get(it.id); if (!p) continue; const one = byId.get(it.id).cm * p.s;
+      const p = pos.get(it.id); if (!p) continue; const one = byId.get(it.id).cm * p.s;
       it.tx = p.x; it.ty = p.y; it.ts = p.s; it.w = one; it.hh = one / ratio(it.id); it.el.style.setProperty('--w', `${one}px`); it.el.style.setProperty('--h', `${it.hh}px`);
-      const over = Math.min(it.units.length, 3); it.el.style.setProperty('--k', Math.min(1, Math.max(.56, one / 110)).toFixed(2)); it.el.style.setProperty('--top', `${it.hh * (over > 1 ? 1.1 : 1)}px`);
+      it.el.style.setProperty('--k', Math.min(1, Math.max(.56, one / 110)).toFixed(2));
       if (reduced) { it.x = p.x; it.y = p.y; it.s = p.s; render(it); }
     }
     wake();
   }
 
   function leave(it) {
-    if (it.gone) return; it.gone = true; its.delete(it.id); it.el.querySelector('.qty')?.destroy(); it.el.inert = true; it.el.classList.add('is-gone');
+    if (it.gone) return; it.gone = true; its.delete(it.id); it.el.inert = true; it.el.classList.add('is-gone');
     if (reduced) return it.el.remove();
     const base = `translate3d(${it.x}px,${it.y}px,0)`, [dx, dy, rot] = cfg.exit(it, { W, H });
     it.el.animate([{ transform: base }, { transform: `translate3d(${it.x + dx}px,${it.y + dy}px,0)` }], { duration: 560, easing: 'cubic-bezier(.5,0,.8,.5)', fill: 'forwards' });
@@ -95,7 +89,7 @@ export function createStage(root, cfg) {
   /** Qo'nganda qo'shnilar yengil sakraydi */
   function bump(src0, power) {
     for (const o of its.values()) if (o !== src0 && !o.h) { const d = Math.hypot(o.x - src0.x, (o.y - src0.y) * 1.6), f = Math.max(0, 1 - d / 420); if (f > .05) { o.vh += power * f; o.vr += (o.x > src0.x ? 1 : -1) * f * power * .22; } }
-    cfg.onBump?.(src0, power); wake();
+    wake();
   }
 
   function render(it) {
@@ -124,8 +118,8 @@ export function createStage(root, cfg) {
     const plumes = [];
     if (!reduced) for (const it of its.values()) { const v = VENT[it.id]; if (!v) continue; it.heat += ((it.h < 4 && !(it.wait > 0) ? 1 : 0) - it.heat) * Math.min(1, dt * 1.6); const w = it.w * v[2] * 1.5, vy = v[1]; plumes.push({ x: it.x + it.px + (v[0] - .5) * it.w, y: it.y + it.py - it.h - it.lift - it.hh * (1 - vy), w, h: Math.min(w * 1.9, 210), seed: it.seed, a: it.heat * (cfg.steam ?? .8) }); }
     if (!reduced && cfg.plumes) plumes.push(...cfg.plumes({ W, H }));
-    steam.draw(plumes, now / 1000); cfg.onFrame?.(now / 1000, dt);
-    if (busy || plumes.length || cfg.onFrame) raf = requestAnimationFrame(loop);
+    steam.draw(plumes, now / 1000);
+    if (busy || plumes.length) raf = requestAnimationFrame(loop);
   }
   function wake() { if (on && !raf) { last = performance.now(); raf = requestAnimationFrame(loop); } }
 
@@ -146,7 +140,7 @@ export function createStage(root, cfg) {
     refresh(id) { const it = its.get(id); if (it) setUnits(it, true); },
     resize() { W = root.clientWidth; H = root.clientHeight; steam.resize(W, H); arrange(); for (const it of its.values()) { it.x = it.tx; it.y = it.ty; it.s = it.ts; render(it); } },
     start() { on = true; wake(); }, stop() { on = false; cancelAnimationFrame(raf); raf = 0; },
-    clear() { for (const it of its.values()) { it.el.querySelector('.qty')?.destroy(); it.el.remove(); } its.clear(); },
+    clear() { for (const it of its.values()) it.el.remove(); its.clear(); },
     destroy() { this.stop(); this.clear(); layer.remove(); canvas.remove(); },
   };
 }

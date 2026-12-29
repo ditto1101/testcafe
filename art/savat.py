@@ -20,8 +20,6 @@ for n, k in PLATED.items():
 json.dump(ratio, open(f'{T}/nisbat.json', 'w'), indent=0)
 def bg(im, n, w, q=80): im = im.convert('RGB') if im.mode != 'RGBA' else im; im.resize((w, round(im.height * w / im.width)), Image.LANCZOS).save(f'{S}/{n}.webp', quality=q, method=6)
 o = lambda n: Image.open(f'source/{n}.img').convert('RGB')
-t = o('table-t'); bg(t.crop((0, 190, 1584, 1081)), 'stol-w', 1584, 84); bg(t, 'stol-t', 1000)
-bg(o('marble'), 'marmar', 2000); bg(Image.open('cut/tray.png'), 'patnis', 1300, 84)
 b = o('bar'); E = 877; bg(b.crop((0, 0, 2816, E)), 'bar-orqa', 1900); bg(b.crop((0, E, 2816, 1584)), 'bar-usti-w', 2200, 82); bg(b.crop((1560, E, 2260, 1560)), 'bar-usti-t', 860, 82)
 bell = fit(Image.open('cut/bell.png').convert('RGBA'), 420); bell.save(f'{S}/qongiroq.webp', quality=86, method=6)
 print(ratio); print({f: os.path.getsize(f'{S}/{f}') // 1024 for f in os.listdir(S)}, sum(os.path.getsize(f'{T}/{f}') for f in os.listdir(T)) // 1024)

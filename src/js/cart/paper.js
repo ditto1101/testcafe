@@ -1,9 +1,9 @@
-// Qog'oz: hisob, chek va buyurtma formasi. Uchala savatda bir xil mantiq, ko'rinishi CSS'da.
+// Qog'oz: chek va buyurtma formasi.
 import { byId, som } from '../../data/menu.js';
 import { cleanName, normalizePhone } from '../../data/order.js';
 import { cart } from '../store.js';
 import { ERRORS, sendOrder } from '../order.js';
-import { html, reduced, stepper } from '../ui.js';
+import { html, reduced } from '../ui.js';
 
 /** Raqam almashganda eskisi tepaga, yangisi pastdan */
 export function roll(el, text) {
@@ -13,9 +13,9 @@ export function roll(el, text) {
   a.animate([{ transform: 'translateY(105%)' }, { transform: 'none' }], o); b.animate([{ transform: 'none' }, { transform: 'translateY(-105%)' }], { ...o, fill: 'forwards' }).finished.then(() => b.remove()).catch(() => {});
 }
 
-/** opts: { steppers, title, onStep(step), onSent() → Promise, onPick(id) } */
+/** opts: { onStep(step), onSent() → Promise, onPick(id), onFinish() } */
 export function createPaper(opts) {
-  const el = html(`<section class="paper" data-step="rest" aria-label="${opts.title}"><div class="paper__in">
+  const el = html(`<section class="paper" data-step="rest" aria-label="Chek"><div class="paper__in">
     <header class="paper__h"><button class="paper__back" type="button" data-back aria-label="Orqaga"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 3.5L6 10l6.5 6.5"/></svg></button><span class="paper__logo">shogirt</span><span class="paper__date"></span></header>
     <button class="paper__more" type="button" aria-expanded="false"><span></span><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 12.5L10 7l6 5.5"/></svg></button>
     <div class="paper__fold"><ul class="paper__lines"></ul></div>
@@ -43,14 +43,14 @@ export function createPaper(opts) {
   function draw() {
     if (frozen) return; const items = cart.items, n = cart.count; el.classList.toggle('is-empty', !n); $('.paper__more span').textContent = `${n} ta mahsulot`;
     roll(out, som(cart.total)); $('.paper__cta').disabled = !n;
-    for (const [id, r] of rows) if (!items[id]) { rows.delete(id); r.querySelector('.qty')?.destroy(); r.classList.remove('is-in'); r.inert = true; setTimeout(() => r.remove(), reduced ? 0 : 420); }
+    for (const [id, r] of rows) if (!items[id]) { rows.delete(id); r.classList.remove('is-in'); r.inert = true; setTimeout(() => r.remove(), reduced ? 0 : 420); }
     for (const id in items) {
       const p = byId.get(id); let r = rows.get(id);
       if (!r) {
-        r = html(`<li class="pl"><div><button class="pl__n" type="button"><b>${p.name}</b><small></small></button><span class="pl__q"></span><span class="pl__s"></span></div></li>`); if (opts.steppers) r.querySelector('.pl__q').append(stepper(id));
+        r = html(`<li class="pl"><div><button class="pl__n" type="button"><b>${p.name}</b><small></small></button><span class="pl__q"></span><span class="pl__s"></span></div></li>`);
         r.querySelector('.pl__n').addEventListener('click', () => opts.onPick(id)); rows.set(id, r); lines.append(r); void r.offsetHeight; requestAnimationFrame(() => r.classList.add('is-in')); lines.parentElement.scrollTo?.({ top: 1e4, behavior: 'smooth' });
       }
-      const note = cart.note(id).join(', '); r.querySelector('small').textContent = note || (opts.steppers ? som(p.price) : ''); if (!opts.steppers) roll(r.querySelector('.pl__q'), `${items[id]}×`); roll(r.querySelector('.pl__s'), som(p.price * items[id]));
+      const note = cart.note(id).join(', '); r.querySelector('small').textContent = note; roll(r.querySelector('.pl__q'), `${items[id]}×`); roll(r.querySelector('.pl__s'), som(p.price * items[id]));
     }
     if (!n && el.dataset.step === 'form') step('rest');
   }
@@ -75,5 +75,5 @@ export function createPaper(opts) {
     frozen = true; step('done'); $('.done h2').focus({ preventScroll: true }); await opts.onSent?.(); cart.clear();
   });
   apply('rest'); const off = cart.subscribe(draw);
-  return { el, step, get step_() { return el.dataset.step; }, reset() { frozen = false; for (const r of rows.values()) r.remove(); rows.clear(); apply('rest'); draw(); }, destroy() { off(); for (const r of rows.values()) r.querySelector('.qty')?.destroy(); el.remove(); } };
+  return { el, step, get step_() { return el.dataset.step; }, reset() { frozen = false; for (const r of rows.values()) r.remove(); rows.clear(); apply('rest'); draw(); }, destroy() { off(); el.remove(); } };
 }
