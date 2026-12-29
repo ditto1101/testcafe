@@ -1,4 +1,8 @@
 main { overflow: clip; padding-top: clamp(96px, 9vw, 150px); }
+/* Tepada: ortga tugmasi, logotip | kategoriyalar o'rtada | savat */
+.bar { display: grid; grid-template-columns: 1fr auto 1fr; padding-left: 8px; } .bar .cartbtn { justify-self: end; } .bar__l { display: flex; align-items: center; gap: clamp(10px, 1.2vw, 20px); }
+.back { display: flex; align-items: center; justify-content: center; gap: 7px; min-width: 48px; min-height: 48px; padding: 0 20px 0 14px; border-radius: 99px; background: color-mix(in srgb, var(--soft) 78%, var(--paper)); font-weight: 650; transition: background .35s, color .35s; } .back svg { width: 19px; flex: none; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; transition: translate .4s var(--spring); }
+@media (hover: hover) { .back:hover { background: var(--frame); color: var(--cream); } .back:hover svg { translate: -4px 0; } }
 .tabs { position: relative; display: flex; background: color-mix(in srgb, var(--soft) 78%, var(--paper)); border-radius: 99px; padding: 5px; margin-inline: auto; } .tabs a { position: relative; padding: 11px clamp(16px, 1.9vw, 30px); border-radius: 99px; font-weight: 650; transition: color .35s; white-space: nowrap; } .tabs a[aria-current] { color: var(--cream); }
 .tabs__pill { position: absolute; left: 0; top: 5px; bottom: 5px; border-radius: 99px; background: var(--frame); transition: transform .6s var(--spring), width .6s var(--spring); }
 
@@ -17,9 +21,10 @@ main { overflow: clip; padding-top: clamp(96px, 9vw, 150px); }
 .card__txt { margin-top: 16px; flex: 1; } .card h3 { font: 400 clamp(23px, 2.15vw, 38px)/1.02 var(--display); text-wrap: balance; } .card p { color: var(--mute); margin-top: 7px; line-height: 1.4; }
 .card__buy { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 16px; min-height: 52px; } .card__buy strong { font-size: clamp(18px, 1.5vw, 24px); font-weight: 750; white-space: nowrap; } .card .qty { --s: 52px; }
 
+@media (max-width: 1100px) { .back { padding: 0; } .back span { display: none; } }
 @media (max-width: 1000px) { .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 760px) {
-  main { padding-top: 148px; }
+  main { padding-top: 148px; } .bar { grid-template-columns: 1fr auto; padding-left: 5px; }
   .tabs { position: absolute; top: calc(100% + 8px); left: 0; right: 0; box-shadow: 0 10px 24px -14px color-mix(in srgb, var(--ink) 50%, transparent); } .tabs a { flex: 1; text-align: center; padding: 11px 6px; font-size: 16px; }
   .cat { padding-inline: calc(var(--gap) + 12px); } .cat__h h2 { font-size: 21.5vw; } .cat__h p { padding-bottom: 0; max-width: none; } .cat__air .bit { width: 46px !important; }
   .cat__air .bit:nth-child(2), .cat__air .bit:nth-child(n + 4) { display: none; } .cat__air .bit:nth-child(1) { left: 88% !important; top: 8px !important; }

@@ -13,7 +13,7 @@ export function roll(el, text) {
   a.animate([{ transform: 'translateY(105%)' }, { transform: 'none' }], o); b.animate([{ transform: 'none' }, { transform: 'translateY(-105%)' }], { ...o, fill: 'forwards' }).finished.then(() => b.remove()).catch(() => {});
 }
 
-/** opts: { onStep(step), onSent() → Promise, onPick(id), onFinish() } */
+/** opts: { finish: yakuniy tugma matni, onStep(step), onSent() → Promise, onPick(id), onFinish() } */
 export function createPaper(opts) {
   const el = html(`<section class="paper" data-step="rest" aria-label="Chek"><div class="paper__in">
     <header class="paper__h"><button class="paper__back" type="button" data-back aria-label="Orqaga"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 3.5L6 10l6.5 6.5"/></svg></button><span class="paper__logo">shogirt</span><span class="paper__date"></span></header>
@@ -25,7 +25,7 @@ export function createPaper(opts) {
       <div class="field"><label for="f-name">Ismingiz</label><div class="field__box"><input id="f-name" name="name" autocomplete="given-name" maxlength="60" placeholder="Masalan, Aziza" aria-describedby="e-name"></div><p class="field__e" id="e-name"></p></div>
       <div class="field"><label for="f-phone">Telefon raqamingiz</label><div class="field__box"><span class="field__pre">+998</span><input id="f-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="90 123 45 67" aria-describedby="e-phone"></div><p class="field__e" id="e-phone"></p></div>
       <p class="form__err" role="alert"></p><button class="go" type="submit">Yuborish</button></form></div>
-    <div class="paper__fold paper__fold--done"><div class="done" aria-live="polite"><div class="stamp"><span></span><b>Qabul qilindi</b></div><h2 tabindex="-1"></h2><p></p><button class="go" type="button" data-finish>Menyuga qaytish</button></div></div>
+    <div class="paper__fold paper__fold--done"><div class="done" aria-live="polite"><div class="stamp"><span></span><b>Qabul qilindi</b></div><h2 tabindex="-1"></h2><p></p><button class="go" type="button" data-finish>${opts.finish}</button></div></div>
   </div></section>`);
   const $ = (s) => el.querySelector(s), lines = $('.paper__lines'), form = $('.form'), out = $('.paper__sum output'), rows = new Map(), folds = { lines: $('.paper__fold'), form: $('.paper__fold--form'), done: $('.paper__fold--done') };
   let sending = false, frozen = false;

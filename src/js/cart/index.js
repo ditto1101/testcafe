@@ -10,14 +10,15 @@ import { createInspector } from './inspect.js';
 import { createLedge } from './ledge.js';
 
 const QUICK = ['kapuchino', 'kruassan', 'limonad']; // bo'sh savatdagi tez tanlov
+const onMenu = document.body.classList.contains('menu'); // savat bosh sahifadan ham ochiladi: yopilganda qayerga qaytishini tugma to'g'ri aytsin
 let view = null, busy = false;
 
 const box = html(`<dialog class="scene" aria-label="Savat"><div class="scene__in"><div class="scene__bg"></div><div class="scene__world"></div>
-  <div class="scene__empty"><h2>Nima tayyorlaylik?</h2><p>Menyudan tanlang yoki shu yerning oʻzida boshlang.</p><div class="scene__quick"></div><button type="button" class="scene__menu" data-close>Menyuga qaytish</button></div><div class="scene__dim"></div><div class="scene__paper"></div>
-  <header class="scene__h"><button class="scene__x" type="button" data-close aria-label="Menyuga qaytish"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 3.5L6 10l6.5 6.5"/></svg><span>Menyuga</span></button></header><p class="sr" aria-live="polite"></p></div></dialog>`);
+  <div class="scene__empty"><h2>Nima tayyorlaylik?</h2><p>Menyudan tanlang yoki shu yerning oʻzida boshlang.</p><div class="scene__quick"></div>${onMenu ? '<button type="button" class="scene__menu" data-close>Menyuga qaytish</button>' : '<a class="scene__menu" href="./menu.html">Menyuga oʻtish</a>'}</div><div class="scene__dim"></div><div class="scene__paper"></div>
+  <header class="scene__h"><button class="scene__x" type="button" data-close aria-label="${onMenu ? 'Menyuga qaytish' : 'Ortga, bosh sahifaga'}"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 3.5L6 10l6.5 6.5"/></svg><span>${onMenu ? 'Menyuga' : 'Ortga'}</span></button></header><p class="sr" aria-live="polite"></p></div></dialog>`);
 document.body.append(box);
 const $ = (s) => box.querySelector(s), parts = { el: box, bg: $('.scene__bg'), world: $('.scene__world') };
-const headBtn = document.querySelector('.cartbtn'), badge = headBtn.querySelector('[data-count]'), say = $('.sr'), inspector = createInspector($('.scene__in')), ledge = createLedge(() => openCart(), document.body.classList.contains('menu'));
+const headBtn = document.querySelector('.cartbtn'), badge = headBtn.querySelector('[data-count]'), say = $('.sr'), inspector = createInspector($('.scene__in')), ledge = createLedge(() => openCart(), onMenu);
 /** Fon rasmlari savat birinchi ochilganda yuklanadi */
 const build = () => { bar.build(parts); $('.scene__quick').append(...QUICK.map((id) => {
   const b = html(`<button type="button"><img src="${img('top', id)}" alt=""><span>${byId.get(id).name}</span></button>`);
@@ -27,7 +28,7 @@ const build = () => { bar.build(parts); $('.scene__quick').append(...QUICK.map((
 function mount() {
   if (!parts.bg.firstChild) build(); view?.stage.destroy(); view?.paper.destroy(); inspector.close(false); bar.reset(); box.classList.remove('is-checkout', 'is-done');
   const stage = createStage(parts.world, { steam: .9, layout: bar.layout, exit: bar.exit, plumes: bar.plumes, onPick: (id, el) => inspector.open(id, el), onDrag: () => inspector.close(false), onDrop: bar.drop });
-  const paper = createPaper({ onPick: (id) => inspector.open(id, stage.its.get(id)?.el), onStep: (s) => { box.classList.toggle('is-checkout', s !== 'rest'); box.classList.toggle('is-done', s === 'done'); parts.world.inert = s !== 'rest'; if (s !== 'rest') inspector.close(false); }, onSent: () => bar.ring(parts), onFinish: () => close() });
+  const paper = createPaper({ finish: onMenu ? 'Menyuga qaytish' : 'Bosh sahifaga qaytish', onPick: (id) => inspector.open(id, stage.its.get(id)?.el), onStep: (s) => { box.classList.toggle('is-checkout', s !== 'rest'); box.classList.toggle('is-done', s === 'done'); parts.world.inert = s !== 'rest'; if (s !== 'rest') inspector.close(false); }, onSent: () => bar.ring(parts), onFinish: () => close() });
   $('.scene__paper').replaceChildren(paper.el); view = { stage, paper };
 }
 

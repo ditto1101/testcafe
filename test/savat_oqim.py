@@ -1,4 +1,4 @@
-"""Savat: `oqim` (bo'sh → qo'shish → ± → istak → sudrash → forma → 503 → qabul) va `fon` (faqat ichimlik — bar, boshqasi ham bo'lsa — restoran zali), kompyuter va telefonda parallel.
+"""Savat: `oqim` (bo'sh → qo'shish → ± → istak → sudrash → forma → 503 → qabul) va `fon` (faqat ichimlik — bar, boshqasi ham bo'lsa — restoran zali), `ortga` (ortga tugmalari), kompyuter va telefonda parallel.
 Avval `npm run build && npm start`, keyin: python3 test/savat_oqim.py chromium|webkit   (pip: playwright; WebKit yo'li — WEBKIT_PATH)."""
 import asyncio, json, os, sys
 from playwright.async_api import async_playwright
@@ -76,8 +76,28 @@ async def fon(br,p):
         await pg.click('[data-finish]'); await T(1200); await pg.click('.cartbtn'); await T(1500); await place('bar','yangi buyurtmada')
     except Exception as e: bad.append(f'{tag} TOʻXTADI: {str(e)[:260]}')
     await c.close()
+async def ortga(br,p):
+    c,pg,ok,sent,mode,tag=await start(br,'ortga',p); mode['r']='ok'; T=pg.wait_for_timeout; page=lambda: pg.url.split('/')[-1].split('#')[0].split('?')[0] or 'index.html'
+    try:
+        # menyu sahifasi: tugma har qanday kenglikda ko'rinadi, qo'shnilariga tegmaydi, kategoriyalar o'rtada
+        await pg.goto(f'{B}menu.html#taom'); await T(900)
+        for w in ((1920,1440,1101,1024,900,761) if p=='d' else (760,430,390,360,320)):
+            await pg.set_viewport_size({'width':w,'height':844}); await T(500)
+            g=await pg.evaluate("(()=>{const r=s=>{const b=document.querySelector(s).getBoundingClientRect();return [b.left,b.top,b.right,b.bottom]};const b=r('.back'),e=document.elementFromPoint((b[0]+b[2])/2,(b[1]+b[3])/2);return {b,l:r('.logo'),t:r('.tabs'),c:r('.cartbtn'),hit:!!e.closest('.back'),w:innerWidth,sw:document.documentElement.scrollWidth}})()"); b,l,t,k=g['b'],g['l'],g['t'],g['c']
+            ok(g['hit'] and b[0]>=0 and b[2]-b[0]>=44 and b[3]-b[1]>=44,f'{w}: ortga tugmasi',g); ok(b[2]<=l[0] and l[2]<=k[0]-4 and k[2]<=w and g['sw']<=w,f'{w}: tepa panel sig\'adi',g)
+            if w>760: ok(l[2]+8<=t[0] and t[2]+8<=k[0] and abs((t[0]+t[2])/2-w/2)<=8,f'{w}: kategoriyalar o\'rtada',g)
+        await pg.set_viewport_size(VP[p]['viewport']); await T(300); await pg.click('.back'); await pg.wait_for_url('**/index.html'); ok(page()=='index.html','menyudan bosh sahifaga',pg.url)
+        # bosh sahifadan ochilgan savat: ortga — o'sha sahifaga, bo'sh savatdan — menyuga
+        await T(900); await pg.click('.cartbtn'); await T(1500); ok('Ortga' in await pg.locator('.scene__x').get_attribute('aria-label'),'savatda «Ortga»'); ok(await pg.locator('.scene__x').text_content()=='Ortga','tugma matni'); await pg.click('.scene__x'); await T(1000); ok(not await pg.evaluate(OPENED) and page()=='index.html','bosh sahifaga qaytdi',pg.url)
+        await pg.click('.cartbtn'); await T(1500); await pg.locator('.scene__menu').click(); await pg.wait_for_url('**/menu.html'); await T(900); ok(page()=='menu.html','bo\'sh savatdan menyuga',pg.url)
+        await pg.click('.cartbtn'); await T(1500); ok(await pg.locator('.scene__x').text_content()=='Menyuga','menyuda «Menyuga»'); await pg.locator('.scene__menu').click(); await T(1000); ok(not await pg.evaluate(OPENED) and page()=='menu.html','menyuda savat yopiladi',pg.url)
+        # formadan chekka, yakundan bosh sahifaga
+        await pg.evaluate("localStorage.setItem('shogirt-savat','{\"limonad\":1}')"); await pg.goto(f'{B}index.html'); await T(900); await pg.locator('.ledge').click(); await T(2000); await pg.click('.paper__cta'); await T(1000); await pg.click('.paper__back'); await T(1000); ok(await pg.locator('.paper').get_attribute('data-step')=='rest' and await pg.evaluate(OPENED),'formadan chekka qaytadi')
+        await pg.click('.paper__cta'); await T(1000); await pg.fill('#f-name','Aziza'); await pg.fill('#f-phone','901234567'); await pg.click('.form .go'); await T(2600); ok(await pg.locator('[data-finish]').inner_text()=='Bosh sahifaga qaytish','yakuniy tugma'); await pg.click('[data-finish]'); await T(1200); ok(not await pg.evaluate(OPENED) and page()=='index.html','yakundan bosh sahifaga',pg.url)
+    except Exception as e: bad.append(f'{tag} TOʻXTADI: {str(e)[:260]}')
+    await c.close()
 async def main():
     async with async_playwright() as pw:
         o=({'executable_path':os.environ['WEBKIT_PATH']} if 'WEBKIT_PATH' in os.environ else {}) if eng=='webkit' else {'args':['--use-angle=metal']}
-        br=await getattr(pw,eng).launch(**o); await asyncio.gather(*[f(br,p) for f in (oqim,fon) for p in 'dm']); await br.close()
+        br=await getattr(pw,eng).launch(**o); await asyncio.gather(*[f(br,p) for f in (oqim,fon,ortga) for p in 'dm']); await br.close()
 asyncio.run(main()); print(eng,n,'tekshiruv,',len(bad),'xato'); [print(' ✖',b) for b in bad]; sys.exit(bool(bad))
